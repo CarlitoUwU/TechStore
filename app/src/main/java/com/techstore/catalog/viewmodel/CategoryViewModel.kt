@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.techstore.catalog.data.model.Category
 import com.techstore.catalog.data.repository.CategoryRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
+import javax.inject.Inject
 
-class CategoryViewModel(
+@HiltViewModel
+class CategoryViewModel @Inject constructor(
     private val repository: CategoryRepository
 ) : ViewModel() {
 
@@ -94,17 +97,5 @@ class CategoryViewModel(
 
     fun clearSnackbar() {
         _snackbarMessage.value = null
-    }
-}
-
-class CategoryViewModelFactory(
-    private val repository: CategoryRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(CategoryViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return CategoryViewModel(repository) as T
-        }
-        throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }

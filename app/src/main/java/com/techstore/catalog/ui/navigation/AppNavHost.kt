@@ -11,6 +11,7 @@ import androidx.navigation.navArgument
 import com.techstore.catalog.ui.screens.*
 import com.techstore.catalog.viewmodel.CategoryViewModel
 import com.techstore.catalog.viewmodel.ProductViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 
 object Routes {
     const val HOME = "home"
@@ -32,9 +33,10 @@ object Routes {
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    productViewModel: ProductViewModel,
-    categoryViewModel: CategoryViewModel
 ) {
+    val productViewModel: ProductViewModel = hiltViewModel()
+    val categoryViewModel: CategoryViewModel = hiltViewModel()
+
     NavHost(
         navController = navController,
         startDestination = Routes.HOME

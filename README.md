@@ -1,6 +1,18 @@
 # TechStore Catalog
 
-Aplicacion Android para gestionar un catalogo de productos tecnologicos. El proyecto esta construido con Kotlin, Jetpack Compose, Material 3 y Navigation Compose, usando una fuente de datos en memoria para simular operaciones CRUD de productos y categorias.
+Aplicacion Android para gestionar un catalogo de productos tecnologicos. Este laboratorio esta construido con Kotlin, Jetpack Compose, Material 3, Navigation Compose e inyeccion de dependencias con Hilt.
+
+El objetivo principal del laboratorio es aplicar una arquitectura por capas usando ViewModels, repositorios e inyeccion de dependencias, evitando crear dependencias manualmente dentro de `MainActivity`.
+
+## Enfoque del laboratorio
+
+- Integracion de Hilt en una app Android con Jetpack Compose.
+- Configuracion de `@HiltAndroidApp` en la clase `Application`.
+- Uso de `@AndroidEntryPoint` en `MainActivity`.
+- Uso de `@HiltViewModel` e `@Inject` para construir ViewModels.
+- Definicion de bindings con `@Module`, `@InstallIn` y `@Binds`.
+- Obtencion de ViewModels desde Compose con `hiltViewModel()`.
+- Separacion entre UI, estado, repositorios y fuente de datos.
 
 ## Que permite hacer
 
@@ -14,13 +26,17 @@ Aplicacion Android para gestionar un catalogo de productos tecnologicos. El proy
 
 ## Stack tecnico
 
-- Kotlin 1.9.23
-- Android Gradle Plugin 8.4.0
+- Kotlin 2.1.0
+- Android Gradle Plugin 8.13.2
+- Gradle 8.13
 - compileSdk 36
 - minSdk 26
 - Jetpack Compose con Material 3
 - Navigation Compose
 - Lifecycle ViewModel + StateFlow
+- Hilt 2.56
+- Hilt Navigation Compose 1.2.0
+- KSP 2.1.0-1.0.29
 - Coil Compose para carga de imagenes por URL
 - JUnit, AndroidX Test y Espresso configurados para pruebas base
 
@@ -35,7 +51,9 @@ Aplicacion Android para gestionar un catalogo de productos tecnologicos. El proy
 │       │   ├── AndroidManifest.xml
 │       │   ├── java/com/techstore/catalog/
 │       │   │   ├── MainActivity.kt
+│       │   │   ├── TechStoreApplication.kt
 │       │   │   ├── data/
+│       │   │   ├── di/
 │       │   │   ├── ui/
 │       │   │   └── viewmodel/
 │       │   └── res/
@@ -44,8 +62,31 @@ Aplicacion Android para gestionar un catalogo de productos tecnologicos. El proy
 ├── docs/
 ├── gradle/libs.versions.toml
 ├── build.gradle.kts
+├── gradle.properties
 └── settings.gradle.kts
 ```
+
+## Hilt en el proyecto
+
+La inyeccion de dependencias se configura con estas piezas:
+
+- `TechStoreApplication`: clase `Application` anotada con `@HiltAndroidApp`.
+- `AndroidManifest.xml`: registra `.TechStoreApplication` en `android:name`.
+- `MainActivity`: anotada con `@AndroidEntryPoint`.
+- `AppModule`: modulo de Hilt que vincula interfaces con implementaciones.
+- `ProductViewModel` y `CategoryViewModel`: anotados con `@HiltViewModel` y reciben repositorios por constructor.
+- `AppNavHost`: obtiene los ViewModels con `hiltViewModel()`.
+
+Los bindings principales estan en:
+
+```text
+app/src/main/java/com/techstore/catalog/di/AppModule.kt
+```
+
+Alli se conectan:
+
+- `ProductRepository` con `ProductRepositoryImpl`.
+- `CategoryRepository` con `CategoryRepositoryImpl`.
 
 ## Como ejecutar
 
@@ -81,5 +122,5 @@ Para ejecutar pruebas instrumentadas en un dispositivo/emulador:
 
 - La app no usa base de datos ni API remota; los datos viven en `FakeDataSource`.
 - Los cambios se mantienen solo mientras el proceso de la app este vivo.
-- La inyeccion de dependencias se hace manualmente en `MainActivity`, usando factories para crear los ViewModels.
+- La inyeccion de dependencias se realiza con Hilt.
 - El tema se inicializa en modo oscuro desde `MainActivity`.

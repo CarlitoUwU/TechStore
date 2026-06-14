@@ -8,8 +8,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class ProductViewModel(
+@HiltViewModel
+class ProductViewModel @Inject constructor(
     private val repository: ProductRepository
 ) : ViewModel() {
 
@@ -148,17 +151,5 @@ class ProductViewModel(
 
     fun clearSnackbar() {
         _snackbarMessage.value = null
-    }
-}
-
-class ProductViewModelFactory(
-    private val repository: ProductRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ProductViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ProductViewModel(repository) as T
-        }
-        throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }

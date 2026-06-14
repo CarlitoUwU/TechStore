@@ -2,6 +2,18 @@
 
 Esta guia describe el comportamiento visible de la app y las reglas de negocio actuales.
 
+## Contexto del laboratorio
+
+Este laboratorio implementa el catalogo usando Hilt para inyeccion de dependencias. La funcionalidad visible para el usuario se mantiene simple, pero internamente los ViewModels reciben sus repositorios desde el contenedor de Hilt en lugar de crearlos manualmente.
+
+Piezas principales del laboratorio:
+
+- `TechStoreApplication` con `@HiltAndroidApp`.
+- `MainActivity` con `@AndroidEntryPoint`.
+- `ProductViewModel` y `CategoryViewModel` con `@HiltViewModel`.
+- `AppModule` con bindings para los repositorios.
+- `AppNavHost` usando `hiltViewModel()`.
+
 ## Pantalla principal
 
 La app inicia en `HomeScreen`, que muestra la marca TechStore Catalog y dos accesos principales:

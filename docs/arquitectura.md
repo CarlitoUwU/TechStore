@@ -4,30 +4,74 @@ Este documento resume como esta organizada la aplicacion y que responsabilidad t
 
 ## Vision general
 
-La app sigue una organizacion simple por capas:
+La app sigue una organizacion por capas y usa Hilt para resolver las dependencias entre componentes:
 
 ```text
-MainActivity
-    └── AppNavHost
-        ├── Screens Compose
-        │   └── Components Compose
-        ├── ProductViewModel / CategoryViewModel
-        ├── ProductRepository / CategoryRepository
-        └── FakeDataSource
+TechStoreApplication (@HiltAndroidApp)
+    └── MainActivity (@AndroidEntryPoint)
+        └── AppNavHost
+            ├── Screens Compose
+            │   └── Components Compose
+            ├── ProductViewModel / CategoryViewModel (@HiltViewModel)
+            ├── ProductRepository / CategoryRepository
+            ├── ProductRepositoryImpl / CategoryRepositoryImpl
+            └── FakeDataSource
 ```
 
-No hay base de datos, API externa ni framework de inyeccion de dependencias. Los repositorios se crean manualmente y leen/escriben sobre listas mutables en memoria.
+No hay base de datos ni API externa. Los repositorios leen y escriben sobre listas mutables en memoria, pero son entregados a los ViewModels mediante Hilt.
 
 ## Entrada de la app
 
-`MainActivity` configura:
+`TechStoreApplication` extiende `Application` y esta anotada con `@HiltAndroidApp`. Esta clase inicializa el contenedor de dependencias de Hilt para toda la app.
+
+`AndroidManifest.xml` registra esa clase con:
+
+```xml
+android:name=".TechStoreApplication"
+```
+
+`MainActivity` esta anotada con `@AndroidEntryPoint` y configura:
 
 - `enableEdgeToEdge()`.
 - `TechStoreCatalogTheme(darkTheme = true)`.
 - `NavController` con `rememberNavController()`.
-- Instancias de `CategoryRepositoryImpl` y `ProductRepositoryImpl`.
-- `CategoryViewModel` y `ProductViewModel` mediante `ViewModelProvider.Factory`.
-- `AppNavHost`, que conecta navegacion y estado.
+- `AppNavHost`, que conecta navegacion, pantallas y ViewModels.
+
+La actividad ya no crea repositorios ni factories manuales. Esa responsabilidad queda en Hilt.
+
+## Inyeccion de dependencias con Hilt
+
+El modulo principal esta en:
+
+```text
+app/src/main/java/com/techstore/catalog/di/AppModule.kt
+```
+
+`AppModule` usa:
+
+- `@Module` para declarar un modulo de dependencias.
+- `@InstallIn(SingletonComponent::class)` para instalarlo a nivel de aplicacion.
+- `@Binds` para vincular interfaces con implementaciones.
+- `@Singleton` para compartir las instancias de repositorios.
+
+Bindings actuales:
+
+- `ProductRepository` -> `ProductRepositoryImpl`
+- `CategoryRepository` -> `CategoryRepositoryImpl`
+
+Los ViewModels se construyen asi:
+
+- `ProductViewModel @Inject constructor(private val repository: ProductRepository)`
+- `CategoryViewModel @Inject constructor(private val repository: CategoryRepository)`
+
+Ambos estan anotados con `@HiltViewModel`, por lo que Hilt sabe como crearlos y entregarles sus repositorios.
+
+En Compose, `AppNavHost` obtiene los ViewModels con:
+
+```kotlin
+val productViewModel: ProductViewModel = hiltViewModel()
+val categoryViewModel: CategoryViewModel = hiltViewModel()
+```
 
 ## Navegacion
 
@@ -170,6 +214,6 @@ Componentes reutilizables:
 
 - Reemplazar `FakeDataSource` por Room si se necesita persistencia local.
 - Agregar una API remota si el catalogo debe sincronizarse con servidor.
-- Introducir Hilt/Koin si la creacion manual de dependencias empieza a crecer.
+- Mantener Hilt como punto central para agregar nuevas dependencias, casos de uso o fuentes de datos.
 - Agregar pruebas de ViewModels y repositorios para cubrir validaciones y reglas de eliminacion.
 - Mover conteos derivados, como productos por categoria, desde UI hacia ViewModel o caso de uso si crece la logica.

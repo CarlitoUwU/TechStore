@@ -2,8 +2,9 @@ package com.techstore.catalog.data.repository
 
 import com.techstore.catalog.data.datasource.FakeDataSource
 import com.techstore.catalog.data.model.Product
+import javax.inject.Inject
 
-class ProductRepositoryImpl : ProductRepository {
+class ProductRepositoryImpl @Inject constructor() : ProductRepository {
 
     override fun getAll(): List<Product> =
         FakeDataSource.products.toList()
